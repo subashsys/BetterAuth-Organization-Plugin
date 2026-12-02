@@ -1,7 +1,8 @@
 export type Note = {
   _id?: string;
-  content: string;
   organizationId: string;
   authorId: string;
+  authorName: string;
+  content: string;
   createdAt: Date;
 };

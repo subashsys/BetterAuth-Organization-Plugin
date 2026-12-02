@@ -1,6 +1,8 @@
 import { MongoClient } from "mongodb";
 
-const client = new MongoClient(process.env.MONGODB_URL!);
+const uri = process.env.MONGODB_URI ?? process.env.MONGODB_URL;
+
+const client = new MongoClient(uri!);
 
 const globalWithMongo = globalThis as typeof globalThis & { _mongo?: MongoClient };
 

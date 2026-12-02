@@ -1,3 +1,7 @@
-export function validateNoteContent(content: unknown): content is string {
-  return typeof content === "string" && content.trim().length > 0 && content.length <= 500;
-}
+import { z } from "zod";
+
+export const noteContentSchema = z
+  .string()
+  .trim()
+  .min(1, "Note must be 1-500 characters.")
+  .max(500, "Note must be 1-500 characters.");
