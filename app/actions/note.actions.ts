@@ -11,41 +11,47 @@ import { validateNoteContent } from "@/app/validations/note.schema";
 async function requireSession() {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) throw new Error("Unauthorized.");
-  return session;
+
+  const orgId = session.session.activeOrganizationId;
+  if (!orgId) throw new Error("No active organization.");
+
+  return { session, orgId };
 }
 
 export async function createNoteAction(formData: FormData) {
-  const session = await requireSession();
-  const userId = session.user.id;
+  const { session, orgId } = await requireSession();
 
   const content = formData.get("content");
   if (!validateNoteContent(content)) {
     throw new Error("Note must be 1-500 characters.");
   }
 
-  // TEMP: user id is used as the organization id
-  await createNote(userId, userId, content);
+  await createNote(orgId, session.user.id, content);
   revalidatePath("/dashboard");
 }
 
 export async function deleteNoteAction(formData: FormData) {
-  const session = await requireSession();
-  const userId = session.user.id;
+  const { session, orgId } = await requireSession();
 
   const noteId = formData.get("noteId");
   if (typeof noteId !== "string" || !ObjectId.isValid(noteId)) {
     throw new Error("Missing note.");
   }
 
+  // The organizationId filter means users can never touch another org's notes
   const note = await db.collection("notes").findOne({
-    organizationId: userId, // TEMP
+    organizationId: orgId,
     _id: new ObjectId(noteId),
   });
   if (!note) throw new Error("Note not found.");
 
-  // TEMP: only the author can delete (admin role comes with the organization plugin)
-  if (note.authorId !== userId) throw new Error("Not allowed.");
+  const member = await auth.api.getActiveMember({ headers: await headers() });
+  const isAdmin = member?.role === "owner" || member?.role === "admin";
 
-  await deleteNote(userId, noteId); // TEMP
+  if (note.authorId !== session.user.id && !isAdmin) {
+    throw new Error("Not allowed.");
+  }
+
+  await deleteNote(orgId, noteId);
   revalidatePath("/dashboard");
 }

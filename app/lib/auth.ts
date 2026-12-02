@@ -1,16 +1,19 @@
 import { betterAuth } from "better-auth";
-import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
-
-const client = new MongoClient(process.env.MONGODB_URL as string);
-const db = client.db();
+import { organization } from "better-auth/plugins";
+import { db } from "@/app/lib/db";
 
 export const auth = betterAuth({
-  database: mongodbAdapter(db, {
-   
-  }),
-  emailAndPassword:{
-    enabled:true,
-    autoSignIn:true
-  }
+  database: mongodbAdapter(db),
+  emailAndPassword: { enabled: true },
+  plugins: [
+    organization({
+      // TEMP: log the invite link instead of sending an email
+      async sendInvitationEmail(data) {
+        console.log(
+          `Invite ${data.email} as ${data.role}: http://localhost:3000/accept-invitation/${data.id}`
+        );
+      },
+    }),
+  ],
 });
