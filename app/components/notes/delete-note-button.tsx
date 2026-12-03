@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { Trash2 } from "lucide-react";
 import { deleteNoteAction } from "@/app/actions/note.actions";
 import { Button } from "@/app/components/ui/button";
 import type { ActionResult } from "@/app/types";
@@ -24,10 +25,13 @@ export function DeleteNoteButton({
         <input type="hidden" name="noteId" value={noteId} />
         <Button
           type="submit"
-          variant="danger-text"
+          variant="danger-icon"
           disabled={pending}
+          aria-label="Delete note"
+          title="Delete note"
+          className="px-2"
         >
-          {pending ? "Deleting..." : "Delete"}
+          <Trash2 className="size-4" aria-hidden="true" />
         </Button>
       </form>
       {state && !state.ok ? (

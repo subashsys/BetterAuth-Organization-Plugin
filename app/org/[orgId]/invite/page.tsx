@@ -4,6 +4,9 @@ import { auth } from "@/app/lib/auth";
 import { hasOrgPermission, requireOrgMember } from "@/app/lib/org-access";
 import { isInvitationStillValid } from "@/app/lib/utils";
 import { AppShell } from "@/app/components/app-shell";
+import { Badge, roleBadgeVariant } from "@/app/components/ui/badge";
+import { Card, CardTitle } from "@/app/components/ui/card";
+import { PageHeader } from "@/app/components/ui/page-header";
 import { InviteForm } from "./invite-form";
 import { PendingInvitations } from "./pending-invitations";
 
@@ -45,25 +48,24 @@ export default async function InvitePage({
       organization={{ id: organization.id, name: organization.name }}
       canInvite
     >
-      <div className="space-y-8">
-        <div>
-          <h1 className="text-xl font-semibold flex items-center gap-3">
-            Invite people
-            <span className="text-xs border border-gray-300 rounded px-2 py-0.5 text-gray-700">
-              {role}
-            </span>
-          </h1>
+      <div className="space-y-6">
+        <PageHeader
+          title="Invite people"
+          description={`Invite teammates to join ${organization.name}.`}
+          meta={<Badge variant={roleBadgeVariant(role)}>{role}</Badge>}
+        />
+
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <Card className="p-5 lg:col-span-1">
+            <CardTitle className="mb-4">Send an invitation</CardTitle>
+            <InviteForm organizationId={orgId} canInviteOwner={canInviteOwner} />
+          </Card>
+
+          <Card className="p-5 lg:col-span-2">
+            <CardTitle className="mb-4">Pending invitations</CardTitle>
+            <PendingInvitations invitations={pending} />
+          </Card>
         </div>
-
-        <section className="space-y-3">
-          <h2 className="text-base font-semibold">Send an invitation</h2>
-          <InviteForm organizationId={orgId} canInviteOwner={canInviteOwner} />
-        </section>
-
-        <section className="space-y-3">
-          <h2 className="text-base font-semibold">Pending invitations</h2>
-          <PendingInvitations invitations={pending} />
-        </section>
       </div>
     </AppShell>
   );

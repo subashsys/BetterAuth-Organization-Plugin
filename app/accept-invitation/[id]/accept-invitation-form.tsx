@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Check, Loader2 } from "lucide-react";
+import { AuthCard } from "@/app/components/auth-card";
 import { Button } from "@/app/components/ui/button";
 import { authClient } from "@/app/lib/auth-client";
 
@@ -44,15 +46,30 @@ export function AcceptInvitationForm({
   }
 
   return (
-    <main className="max-w-2xl mx-auto px-4 py-8">
-      <div className="max-w-sm mx-auto mt-16 space-y-4">
-        <h1 className="text-xl font-semibold">You&apos;ve been invited</h1>
-        <p className="text-sm text-gray-500">Logged in as {email}</p>
+    <AuthCard
+      title="You've been invited"
+      subtitle="Accept the invitation to join the organization."
+    >
+      <div className="space-y-4">
+        <div className="rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
+          Logged in as{" "}
+          <span className="font-medium text-gray-900">{email}</span>
+        </div>
         {error ? <p className="text-sm text-red-600">{error}</p> : null}
-        <Button type="button" onClick={accept} disabled={pending}>
+        <Button
+          type="button"
+          onClick={accept}
+          disabled={pending}
+          className="w-full"
+        >
+          {pending ? (
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+          ) : (
+            <Check className="size-4" aria-hidden="true" />
+          )}
           {pending ? "Accepting..." : "Accept invitation"}
         </Button>
       </div>
-    </main>
+    </AuthCard>
   );
 }

@@ -2,7 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Check, Mail, X } from "lucide-react";
 import { Button } from "@/app/components/ui/button";
+import { Badge, roleBadgeVariant } from "@/app/components/ui/badge";
+import { EmptyState } from "@/app/components/ui/empty-state";
 import { authClient } from "@/app/lib/auth-client";
 
 export type PendingInvitation = {
@@ -21,7 +24,13 @@ export function InvitationList({
   const [error, setError] = useState("");
 
   if (invitations.length === 0) {
-    return <p className="text-sm text-gray-500">No pending invitations.</p>;
+    return (
+      <EmptyState
+        icon={<Mail className="size-5" aria-hidden="true" />}
+        title="No pending invitations"
+        description="Invitations sent to you will show up here."
+      />
+    );
   }
 
   async function respond(
@@ -48,22 +57,35 @@ export function InvitationList({
 
   return (
     <div className="space-y-3">
-      <ul>
+      <ul className="divide-y divide-gray-200 rounded-lg border border-gray-200 bg-white shadow-sm">
         {invitations.map((invitation) => (
           <li
             key={invitation.id}
-            className="flex items-start justify-between gap-4 border-b border-gray-200 py-4"
+            className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
           >
-            <div className="space-y-1">
-              <p className="text-sm">{invitation.organizationName}</p>
-              <p className="text-xs text-gray-500">Role: {invitation.role}</p>
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-indigo-600">
+                <Mail className="size-4" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium text-gray-900">
+                  {invitation.organizationName}
+                </p>
+                <Badge
+                  variant={roleBadgeVariant(invitation.role)}
+                  className="mt-1"
+                >
+                  {invitation.role}
+                </Badge>
+              </div>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex shrink-0 items-center gap-2">
               <Button
                 type="button"
                 onClick={() => respond(invitation.id, "accept")}
                 disabled={pendingId === invitation.id}
               >
+                <Check className="size-4" aria-hidden="true" />
                 {pendingId === invitation.id ? "Working..." : "Accept"}
               </Button>
               <Button
@@ -72,6 +94,7 @@ export function InvitationList({
                 onClick={() => respond(invitation.id, "decline")}
                 disabled={pendingId === invitation.id}
               >
+                <X className="size-4" aria-hidden="true" />
                 Decline
               </Button>
             </div>

@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Loader2 } from "lucide-react";
+import { AuthCard } from "@/app/components/auth-card";
 import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
 import { authClient } from "@/app/lib/auth-client";
@@ -34,34 +36,62 @@ export function LoginForm({ next }: { next: string }) {
   }
 
   return (
-    <main className="max-w-2xl mx-auto px-4 py-8">
-      <div className="max-w-sm mx-auto mt-16">
-        <h1 className="text-xl font-semibold mb-6">Log in</h1>
-        <form onSubmit={handleSubmit} className="space-y-3">
+    <AuthCard
+      title="Welcome back"
+      subtitle="Log in to continue to your workspace."
+      footer={
+        <>
+          No account?{" "}
+          <Link
+            href="/signup"
+            className="font-medium text-indigo-600 transition-colors hover:text-indigo-700"
+          >
+            Sign up
+          </Link>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <label
+            htmlFor="login-email"
+            className="mb-1.5 block text-sm font-medium text-gray-700"
+          >
+            Email address
+          </label>
           <Input
+            id="login-email"
             type="email"
-            placeholder="Email"
+            autoComplete="email"
+            placeholder="you@example.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
+        </div>
+        <div>
+          <label
+            htmlFor="login-password"
+            className="mb-1.5 block text-sm font-medium text-gray-700"
+          >
+            Password
+          </label>
           <Input
+            id="login-password"
             type="password"
-            placeholder="Password"
+            autoComplete="current-password"
+            placeholder="••••••••"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
-          {error ? <p className="text-sm text-red-600">{error}</p> : null}
-          <Button type="submit" disabled={pending}>
-            {pending ? "Logging in..." : "Log in"}
-          </Button>
-        </form>
-        <p className="text-sm text-gray-500 mt-4">
-          No account?{" "}
-          <Link href="/signup" className="underline">
-            Sign up
-          </Link>
-        </p>
-      </div>
-    </main>
+        </div>
+        {error ? <p className="text-sm text-red-600">{error}</p> : null}
+        <Button type="submit" disabled={pending} className="w-full">
+          {pending ? (
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+          ) : null}
+          {pending ? "Logging in..." : "Log in"}
+        </Button>
+      </form>
+    </AuthCard>
   );
 }

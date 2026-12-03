@@ -1,8 +1,8 @@
-import Link from "next/link";
-import { SignOutButton } from "@/app/components/sign-out-button";
-import { OrgNav } from "@/app/components/org-nav";
+import { headers } from "next/headers";
+import { auth } from "@/app/lib/auth";
+import { Sidebar } from "@/app/components/sidebar";
 
-export function AppShell({
+export async function AppShell({
   email,
   organization,
   canInvite = false,
@@ -13,38 +13,35 @@ export function AppShell({
   canInvite?: boolean;
   children: React.ReactNode;
 }) {
+  const [session, organizations] = await Promise.all([
+    auth.api.getSession({ headers: await headers() }),
+    auth.api.listOrganizations({ headers: await headers() }),
+  ]);
+
+  const user = {
+    name: session?.user.name ?? "",
+    email: session?.user.email ?? email,
+  };
+
+  const orgList = organizations.map((org) => ({
+    id: org.id,
+    name: org.name,
+  }));
+
   return (
-    <div className="max-w-2xl mx-auto px-4 py-8">
-      <header className="border-b border-gray-200 pb-4 mb-8">
-        <div className="flex items-center justify-between gap-4">
-          <Link href="/dashboard" className="text-xl font-semibold">
-            Notes
-          </Link>
-          <div className="flex items-center gap-4">
-            <span className="text-sm text-gray-500">{email}</span>
-            <SignOutButton />
-          </div>
-        </div>
+    <div className="min-h-screen bg-gray-50">
+      <Sidebar
+        user={user}
+        organizations={orgList}
+        currentOrgId={organization?.id}
+        canInvite={canInvite}
+      />
 
-        {organization ? (
-          <div className="mt-4 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3 min-w-0">
-              <Link
-                href="/dashboard"
-                className="text-sm text-gray-500 hover:text-gray-900 shrink-0"
-              >
-                ← All organizations
-              </Link>
-              <span className="text-sm text-gray-900 truncate">
-                {organization.name}
-              </span>
-            </div>
-            <OrgNav organizationId={organization.id} canInvite={canInvite} />
-          </div>
-        ) : null}
-      </header>
-
-      <main>{children}</main>
+      <div className="lg:pl-60">
+        <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
+          {children}
+        </main>
+      </div>
     </div>
   );
 }

@@ -2,7 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Mail, X } from "lucide-react";
 import { Button } from "@/app/components/ui/button";
+import { Badge, roleBadgeVariant } from "@/app/components/ui/badge";
+import { EmptyState } from "@/app/components/ui/empty-state";
 import { authClient } from "@/app/lib/auth-client";
 
 type PendingInvitation = {
@@ -38,11 +41,14 @@ function CancelInvitationButton({ invitationId }: { invitationId: string }) {
     <div className="flex flex-col items-end gap-1">
       <Button
         type="button"
-        variant="secondary"
+        variant="danger-icon"
         onClick={cancel}
         disabled={pending}
+        aria-label="Cancel invitation"
+        title="Cancel invitation"
+        className="px-2"
       >
-        {pending ? "Cancelling..." : "Cancel"}
+        <X className="size-4" aria-hidden="true" />
       </Button>
       {error ? <p className="text-xs text-red-600">{error}</p> : null}
     </div>
@@ -55,21 +61,38 @@ export function PendingInvitations({
   invitations: PendingInvitation[];
 }) {
   if (invitations.length === 0) {
-    return <p className="text-sm text-gray-500">No pending invitations.</p>;
+    return (
+      <EmptyState
+        icon={<Mail className="size-5" aria-hidden="true" />}
+        title="No pending invitations"
+        description="Invitations you send will show up here."
+      />
+    );
   }
 
   return (
-    <ul>
+    <ul className="divide-y divide-gray-200">
       {invitations.map((invitation) => (
         <li
           key={invitation.id}
-          className="flex items-start justify-between gap-4 border-b border-gray-200 py-4"
+          className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0"
         >
-          <div className="space-y-1">
-            <p className="text-sm">{invitation.email}</p>
-            <p className="text-xs text-gray-500">Role: {invitation.role}</p>
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-500">
+              <Mail className="size-4" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium text-gray-900">
+                {invitation.email}
+              </p>
+            </div>
           </div>
-          <CancelInvitationButton invitationId={invitation.id} />
+          <div className="flex shrink-0 items-center gap-3">
+            <Badge variant={roleBadgeVariant(invitation.role)}>
+              {invitation.role}
+            </Badge>
+            <CancelInvitationButton invitationId={invitation.id} />
+          </div>
         </li>
       ))}
     </ul>
