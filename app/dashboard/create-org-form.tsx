@@ -40,7 +40,7 @@ export function CreateOrgForm() {
     setPending(false);
 
     if (error) {
-      setError(error.message);
+      setError(error.message ?? "Could not create the organization.");
       return;
     }
 

@@ -1,60 +1,12 @@
-"use client";
-import Link from "next/link";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { Button } from "@/app/components/ui/button";
-import { Input } from "@/app/components/ui/input";
-import { authClient } from "@/app/lib/auth-client";
+import { LoginForm } from "./login-form";
+import { safeNextPath } from "@/app/lib/utils";
 
-export default function LoginPage() {
-  const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string }>;
+}) {
+  const { next } = await searchParams;
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    await authClient.signIn.email(
-      { email, password },
-      {
-        onRequest: () => setLoading(true),
-        onSuccess: () => router.push("/dashboard"),
-        onError: (ctx) => {
-          setLoading(false);
-          alert(ctx.error.message);
-        },
-      }
-    );
-  }
-
-  return (
-    <main className="max-w-2xl mx-auto px-4 py-8">
-      <div className="max-w-sm mx-auto mt-16">
-        <h1 className="text-xl font-semibold mb-6">Log in</h1>
-        <form className="space-y-4" onSubmit={handleSubmit}>
-          <Input
-            type="email"
-            placeholder="Email address"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-          <Input
-            type="password"
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-          <Button type="submit" disabled={loading}>
-            {loading ? "Logging in..." : "Log in"}
-          </Button>
-        </form>
-        <p className="mt-6 text-sm text-gray-500">
-          No account?{" "}
-          <Link href="/signup" className="underline">
-            Sign up
-          </Link>
-        </p>
-      </div>
-    </main>
-  );
+  return <LoginForm next={safeNextPath(next)} />;
 }

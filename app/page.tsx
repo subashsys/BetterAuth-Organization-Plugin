@@ -1,6 +1,13 @@
 import Link from "next/link";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { auth } from "@/app/lib/auth";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const session = await auth.api.getSession({ headers: await headers() });
+
+  if (session) redirect("/dashboard");
+
   return (
     <main className="max-w-2xl mx-auto px-4 py-8">
       <h1 className="text-xl font-semibold mb-6">Notes</h1>

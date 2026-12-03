@@ -1,5 +1,7 @@
+import { ObjectId } from "mongodb";
+
 export type Note = {
-  _id?: string;
+  _id?: ObjectId;
   organizationId: string;
   authorId: string;
   authorName: string;

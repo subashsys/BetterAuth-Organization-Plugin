@@ -39,7 +39,7 @@ export function InvitationList({
     setPendingId(null);
 
     if (result.error) {
-      setError(result.error.message);
+      setError(result.error.message ?? "Could not update the invitation.");
       return;
     }
 

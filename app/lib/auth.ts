@@ -14,7 +14,7 @@ export const auth = betterAuth({
       // Invitation emails are not sent: log a clear block with the invite link.
       async sendInvitationEmail(data) {
         const baseUrl =
-          process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+          process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3001";
         const link = `${baseUrl}/accept-invitation/${data.id}`;
 
         console.log(

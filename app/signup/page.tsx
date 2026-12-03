@@ -3,39 +3,47 @@ import Link from "next/link";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 import { authClient } from "../lib/auth-client";
-import { redirect } from "next/navigation";
+
 export default function SignupPage() {
+  const router = useRouter();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
 
-  async function handleSubmit(e:React.FormEvent){
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    setError("");
+    setPending(true);
 
-    const { data, error } = await authClient.signUp.email({
-    name: name, 
-    email: email, 
-    password: password,
-}, {
-        onRequest: (ctx) => {
-            //sloading hudai cha
-        },
-        onSuccess: (ctx) => {
-            redirect('/login')
+    const { error } = await authClient.signUp.email(
+      {
+        name: name,
+        email: email,
+        password: password,
+      },
+      {
+        onSuccess: () => {
+          router.push("/login");
         },
         onError: (ctx) => {
-            alert(ctx.error.message);
+          setPending(false);
+          setError(ctx.error.message);
         },
-      
+      }
+    );
 
-    }
-  )}
+    if (error) setPending(false);
+  }
+
   return (
     <main className="max-w-2xl mx-auto px-4 py-8">
       <div className="max-w-sm mx-auto mt-16">
         <h1 className="text-xl font-semibold mb-6">Sign up</h1>
-        <form className="space-y-4" onSubmit={handleSubmit}>
+        <form className="space-y-3" onSubmit={handleSubmit}>
           <Input
             type="text"
             name="name"
@@ -61,7 +69,10 @@ export default function SignupPage() {
               setPassword(e.target.value);
             }}
           />
-          <Button type="submit" >Sign up</Button>
+          {error ? <p className="text-sm text-red-600">{error}</p> : null}
+          <Button type="submit" disabled={pending}>
+            {pending ? "Signing up..." : "Sign up"}
+          </Button>
         </form>
         <p className="mt-6 text-sm text-gray-500">
           Already have an account?{" "}

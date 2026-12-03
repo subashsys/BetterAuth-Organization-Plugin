@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { headers } from "next/headers";
 import { auth } from "@/app/lib/auth";
 import { requireUser } from "@/app/lib/org-access";
 import { isInvitationStillValid } from "@/app/lib/utils";
